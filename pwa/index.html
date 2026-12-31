@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sift Studio (PWA)</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#0b0f17" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f3f6fb;
+      --muted: #9aa4b2;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #fff;
+    }
+    h1 { margin: 0; font-size: 20px; }
+    .sub { color: var(--muted); font-size: 13px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    textarea {
+      width: 100%;
+      height: 96px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    button {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text);
+    }
+    button.primary { background: var(--accent); color: #061018; border-color: transparent; }
+    pre {
+      margin: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+    .stage {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #05070c;
+      padding: 28px 20px;
+      text-align: center;
+    }
+    .stage.blurred { filter: blur(14px); transition: filter 150ms ease; }
+    .badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+    }
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .modal textarea { height: 220px; font-family: ui-monospace, monospace; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <img src="../assets/logo.png" alt="Sift logo" />
+        <div>
+          <h1>Sift Studio</h1>
+          <div class="sub">Installable PWA sandbox (local only, no GitHub popups)</div>
+        </div>
+      </div>
+      <button id="openModalBtn" type="button">Edit Rules</button>
+    </div>
+
+    <div class="card">
+      <div class="sub" style="margin-bottom:8px;">Text & Caption Filter Sandbox</div>
+      <textarea id="sampleText">What the f.u.c.k is this cl@ssic @ssignment? Scunthorpe and cocktail are fine.</textarea>
+      <div class="row">
+        <button id="runBtn" class="primary" type="button">Run Filter</button>
+        <button id="simMuteBtn" type="button">Simulate Mute (2s)</button>
+        <button id="simBlurBtn" type="button">Toggle Blur</button>
+        <button id="simSkipBtn" type="button">Simulate Scene Skip</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="mediaStage" class="stage">
+        <div id="stageText">Scene 07:12 — Dialogue preview ready</div>
+        <div id="stageStatus" class="badge">Audio: Unmuted · Blur: Off</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <pre id="output"></pre>
+    </div>
+  </div>
+
+  <div class="backdrop" id="rulesModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3 style="margin:0 0 6px;">Edit Local Rules</h3>
+      <div class="sub" style="margin-bottom:10px;">Saved in this browser session only.</div>
+      <textarea id="rulesEditor"></textarea>
+      <div class="row" style="justify-content:flex-end;">
+        <button id="cancelBtn" type="button">Cancel</button>
+        <button id="saveBtn" class="primary" type="button">Apply Rules</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../src/filter.js"></script>
+  <script>
+    (async () => {
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
+      let rules = await fetch("../data/rules.json").then(r => r.json());
+      let filter = new SiftFilter(rules);
+
+      const textEl = document.getElementById("sampleText");
+      const outEl = document.getElementById("output");
+      const stageEl = document.getElementById("mediaStage");
+      const stageTextEl = document.getElementById("stageText");
+      const statusEl = document.getElementById("stageStatus");
+      const modal = document.getElementById("rulesModal");
+      const editor = document.getElementById("rulesEditor");
+
+      let muted = false;
+      let blurred = false;
+
+      function renderStatus() {
+        stageEl.classList.toggle("blurred", blurred);
+        statusEl.textContent = `Audio: ${muted ? "Muted" : "Unmuted"} · Blur: ${blurred ? "On" : "Off"}`;
+      }
+
+      function runFilter() {
+        const value = textEl.value;
+        outEl.textContent = JSON.stringify({
+          censored: filter.censor(value, "mild"),
+          analysis: filter.analyze(value)
+        }, null, 2);
+      }
+
+      document.getElementById("runBtn").addEventListener("click", runFilter);
+      document.getElementById("simMuteBtn").addEventListener("click", () => {
+        muted = true;
+        renderStatus();
+        setTimeout(() => { muted = false; renderStatus(); }, 2000);
+      });
+      document.getElementById("simBlurBtn").addEventListener("click", () => {
+        blurred = !blurred;
+        renderStatus();
+      });
+      document.getElementById("simSkipBtn").addEventListener("click", () => {
+        stageTextEl.textContent = "Skipped 07:12–07:48 → Resumed at 07:49";
+      });
+
+      document.getElementById("openModalBtn").addEventListener("click", () => {
+        editor.value = JSON.stringify(rules, null, 2);
+        modal.classList.add("open");
+      });
+      document.getElementById("cancelBtn").addEventListener("click", () => modal.classList.remove("open"));
+      document.getElementById("saveBtn").addEventListener("click", () => {
+        try {
+          rules = JSON.parse(editor.value);
+          filter = new SiftFilter(rules);
+          modal.classList.remove("open");
+          runFilter();
+        } catch (err) {
+          alert("Invalid JSON: " + err.message);
+        }
+      });
+
+      renderStatus();
+      runFilter();
+    })();
+  </script>
+</body>
+</html>
