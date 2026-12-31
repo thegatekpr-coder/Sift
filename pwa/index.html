@@ -178,6 +178,11 @@
       gap: 8px;
       margin-bottom: 14px;
     }
+  
+    .top-right-meta { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .version-fineprint { font-size: 11px; color: var(--muted); opacity: 0.8; letter-spacing: 0.02em; }
+    .update-banner { display: none; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; margin-bottom: 14px; border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); font-size: 13px; }
+    .update-banner.show { display: flex; }
   </style>
 </head>
 <body>
@@ -195,6 +200,12 @@
         <button id="openFiltersBtn" class="primary" type="button">Profile's Filters</button>
         <button id="newProfileBtn" type="button">+ New Profile</button>
       </div>
+      <div class="top-right-meta"><span id="appVersion" class="version-fineprint">v…</span></div>
+    </div>
+
+    <div id="updateBanner" class="update-banner" role="status">
+      <span>A new version of Sift Studio is ready.</span>
+      <button id="updateReloadBtn" class="primary" type="button">Update now</button>
     </div>
 
     <div class="card">
@@ -541,6 +552,35 @@
 
       renderProfileDropdown();
       runTest();
+    })();
+  </script>
+  <script>
+    (async function initVersioning() {
+      const versionEl = document.getElementById("appVersion");
+      const bannerEl = document.getElementById("updateBanner");
+      const reloadBtn = document.getElementById("updateReloadBtn");
+      try {
+        const v = await fetch("./version.json", { cache: "no-store" }).then(r => r.json());
+        if (versionEl && v?.version) versionEl.textContent = "v" + v.version;
+      } catch {}
+      if (!("serviceWorker" in navigator)) return;
+      let pendingWorker = null;
+      const promptUpdate = w => { pendingWorker = w; bannerEl?.classList.add("show"); };
+      const reg = await navigator.serviceWorker.register("./sw.js");
+      if (reg.waiting) promptUpdate(reg.waiting);
+      reg.addEventListener("updatefound", () => {
+        const inst = reg.installing;
+        inst?.addEventListener("statechange", () => {
+          if (inst.state === "installed" && navigator.serviceWorker.controller) promptUpdate(inst);
+        });
+      });
+      reloadBtn?.addEventListener("click", () => pendingWorker?.postMessage({ type: "SKIP_WAITING" }));
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
     })();
   </script>
 </body>
