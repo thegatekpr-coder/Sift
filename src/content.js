@@ -230,3 +230,7 @@ const __siftObs = new MutationObserver(() => {
   }
 });
 if (document.body) __siftObs.observe(document.body, { childList: true, subtree: true, characterData: true });
+
+// SIFT_RULE_MUTE_START
+(()=>{if(window.__siftRuleMuteInstalled)return;window.__siftRuleMuteInstalled=true;const rx=new RegExp("(?:\\b(?:"+"f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*i[\\W_]*n[\\W_]*g[\\W_]*|m[\\W_]*o[\\W_]*t[\\W_]*h[\\W_]*e[\\W_]*r[\\W_]*f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*e[\\W_]*r[\\W_]*|s[\\W_]*h[\\W_]*i[\\W_]*t[\\W_]*|b[\\W_]*u[\\W_]*l[\\W_]*l[\\W_]*s[\\W_]*h[\\W_]*i[\\W_]*t[\\W_]*|b[\\W_]*i[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*|a[\\W_]*s[\\W_]*s[\\W_]*h[\\W_]*o[\\W_]*l[\\W_]*e[\\W_]*|d[\\W_]*a[\\W_]*m[\\W_]*n[\\W_]*"+")\\b|\\*{3,}|[a-z]+\\*+)","i");let last=0;const check=()=>{const t=(document.body&&document.body.innerText)||"";if(rx.test(t)&&Date.now()-last>1200){last=Date.now();chrome.runtime.sendMessage({type:"SIFT_MUTE_TEMP",ms:1400},()=>void chrome.runtime.lastError);}};const obs=new MutationObserver(check);if(document.documentElement)obs.observe(document.documentElement,{childList:true,subtree:true,characterData:true});setInterval(check,400);})();
+// SIFT_RULE_MUTE_END
