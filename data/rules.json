@@ -1,18 +1,87 @@
 {
   "tiers": {
-    "severe": ["badslur1", "badslur2"],
-    "moderate": ["fuck", "shit", "bitch"],
-    "mild": ["damn", "crap", "ass"]
+    "severe": [
+      "badslur1",
+      "badslur2"
+    ],
+    "moderate": [
+      "fuck",
+      "shit",
+      "bitch"
+    ],
+    "mild": [
+      "damn",
+      "crap",
+      "ass"
+    ]
   },
-  "allowlist": ["classic", "assassin", "cocktail", "scunthorpe", "assignment", "pass"],
+  "allowlist": [
+    "classic",
+    "assassin",
+    "cocktail",
+    "scunthorpe",
+    "assignment",
+    "pass"
+  ],
   "charMap": {
-    "@": "a", "4": "a", "8": "b", "3": "e",
-    "1": "i", "!": "i", "|": "i", "0": "o",
-    "$": "s", "5": "s", "7": "t", "+": "t"
+    "0": "o",
+    "1": "i",
+    "3": "e",
+    "4": "a",
+    "5": "s",
+    "7": "t",
+    "8": "b",
+    "@": "a",
+    "!": "i",
+    "|": "i",
+    "$": "s",
+    "+": "t"
   },
   "media": {
     "muteDurationMs": 2500,
     "blurPx": 18,
     "sceneRules": []
-  }
+  },
+  "words": [
+    "fuck",
+    "fucked",
+    "fucker",
+    "fuckers",
+    "fuckery",
+    "fucking",
+    "fuckin",
+    "fuckings",
+    "fucks",
+    "fuckwit",
+    "fuckwits",
+    "fuckhead",
+    "fuckheads",
+    "fuckface",
+    "fuckfaces",
+    "fuckoff",
+    "fuckup",
+    "motherfuck",
+    "motherfucked",
+    "motherfucker",
+    "motherfuckers",
+    "motherfucking",
+    "motherfuckin",
+    "mothafucka",
+    "mothafuckas",
+    "mf",
+    "mfs",
+    "bitch",
+    "bitched",
+    "bitcher",
+    "bitchers",
+    "bitchy",
+    "bitchiness",
+    "bitching",
+    "bitches",
+    "biatch",
+    "biatches",
+    "sonofabitch",
+    "sonofabitches",
+    "sob"
+  ]
 }
