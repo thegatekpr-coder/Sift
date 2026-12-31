@@ -220,3 +220,13 @@
 
   setInterval(enforceSceneRules, 500);
 })();
+
+let __siftLastMute = 0;
+const __siftObs = new MutationObserver(() => {
+  const t = (document.body && document.body.innerText) || "";
+  if (/\*\*\*\*/.test(t) && Date.now() - __siftLastMute > 1200) {
+    __siftLastMute = Date.now();
+    chrome.runtime.sendMessage({ type: "SIFT_MUTE_TEMP", ms: 1500 });
+  }
+});
+if (document.body) __siftObs.observe(document.body, { childList: true, subtree: true, characterData: true });

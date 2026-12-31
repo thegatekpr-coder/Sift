@@ -3,7 +3,10 @@
   "name": "Sift - Advanced Profanity Filter",
   "version": "1.1.0",
   "description": "Layered profanity filter with caption-driven muting, visual blur, and optional scene skip rules.",
-  "permissions": ["storage"],
+  "permissions": [
+    "storage",
+    "tabs"
+  ],
   "icons": {
     "16": "assets/logo.png",
     "48": "assets/logo.png",
@@ -18,15 +21,28 @@
   },
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["src/filter.js", "src/content.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "src/filter.js",
+        "src/content.js"
+      ],
       "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["data/rules.json", "assets/logo.png"],
-      "matches": ["<all_urls>"]
+      "resources": [
+        "data/rules.json",
+        "assets/logo.png"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
     }
-  ]
+  ],
+  "background": {
+    "service_worker": "src/background.js"
+  }
 }
