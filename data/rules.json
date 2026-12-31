@@ -1,0 +1,13 @@
+{
+  "tiers": {
+    "severe": ["badslur1", "badslur2"],
+    "moderate": ["fuck", "shit", "bitch"],
+    "mild": ["damn", "crap", "ass"]
+  },
+  "allowlist": ["classic", "assassin", "cocktail", "scunthorpe", "assignment", "pass"],
+  "charMap": {
+    "@": "a", "4": "a", "8": "b", "3": "e",
+    "1": "i", "!": "i", "|": "i", "0": "o",
+    "$": "s", "5": "s", "7": "t", "+": "t"
+  }
+}

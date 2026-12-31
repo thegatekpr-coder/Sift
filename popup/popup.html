@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sift</title>
+  <style>
+    body { font-family: system-ui, sans-serif; width: 220px; padding: 12px; margin: 0; }
+    h3 { margin: 0 0 10px; font-size: 15px; }
+    label { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 13px; }
+    select { width: 100%; padding: 6px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h3>Sift Filter</h3>
+  <label>
+    <input type="checkbox" id="enabled" checked />
+    Enable filtering
+  </label>
+  <label for="minLevel">Minimum severity</label>
+  <select id="minLevel">
+    <option value="mild">Mild and up</option>
+    <option value="moderate">Moderate and up</option>
+    <option value="severe">Severe only</option>
+  </select>
+  <script src="popup.js"></script>
+</body>
+</html>

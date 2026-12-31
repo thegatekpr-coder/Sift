@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Sift - Advanced Profanity Filter",
+  "version": "1.0.0",
+  "description": "Layered profanity filter with normalization, allowlisting, and severity tiers.",
+  "permissions": ["storage"],
+  "action": {
+    "default_popup": "popup/popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/filter.js", "src/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["data/rules.json"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
