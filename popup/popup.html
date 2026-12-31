@@ -4,24 +4,135 @@
   <meta charset="UTF-8" />
   <title>Sift</title>
   <style>
-    body { font-family: system-ui, sans-serif; width: 220px; padding: 12px; margin: 0; }
-    h3 { margin: 0 0 10px; font-size: 15px; }
-    label { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 13px; }
-    select { width: 100%; padding: 6px; font-size: 13px; }
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f3f6fb;
+      --muted: #9aa4b2;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      width: 300px;
+      padding: 16px;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+    .pill {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .label { font-size: 13px; font-weight: 600; }
+    .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    select {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+    /* Modal */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+    .modal h4 { margin: 0 0 6px; font-size: 14px; }
+    .modal p { margin: 0 0 12px; font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .actions { display: flex; justify-content: flex-end; gap: 8px; }
+    button {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text);
+    }
+    button.primary {
+      background: var(--accent);
+      color: #061018;
+      border-color: transparent;
+    }
   </style>
 </head>
 <body>
-  <h3>Sift Filter</h3>
-  <label>
-    <input type="checkbox" id="enabled" checked />
-    Enable filtering
-  </label>
-  <label for="minLevel">Minimum severity</label>
-  <select id="minLevel">
-    <option value="mild">Mild and up</option>
-    <option value="moderate">Moderate and up</option>
-    <option value="severe">Severe only</option>
-  </select>
+  <div class="header">
+    <div class="title">Sift</div>
+    <span class="pill" id="statusPill">Active</span>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="label">Live Filtering</div>
+        <div class="sub">Censor matching text nodes</div>
+      </div>
+      <input type="checkbox" id="enabled" checked />
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="label">Sensitivity Threshold</div>
+    <div class="sub">Changes require confirmation</div>
+    <select id="minLevel">
+      <option value="mild">Mild and up</option>
+      <option value="moderate">Moderate and up</option>
+      <option value="severe">Severe only</option>
+    </select>
+  </div>
+
+  <div class="backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h4 id="modalTitle">Confirm Change</h4>
+      <p id="modalBody"></p>
+      <div class="actions">
+        <button id="cancelBtn" type="button">Cancel</button>
+        <button id="confirmBtn" class="primary" type="button">Apply</button>
+      </div>
+    </div>
+  </div>
+
   <script src="popup.js"></script>
 </body>
 </html>
