@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "sift-pwa-";
-let ACTIVE_CACHE = `${CACHE_PREFIX}1.2.0`;
+let ACTIVE_CACHE = `${CACHE_PREFIX}1.2.1`;
 
 self.addEventListener("message", event => {
   if (event.data?.type === "SKIP_WAITING") {
@@ -9,7 +9,7 @@ self.addEventListener("message", event => {
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
-    let version = "1.2.0";
+    let version = "1.2.1";
     try {
       const res = await fetch("./version.json", { cache: "no-store" });
       const data = await res.json();
