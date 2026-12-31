@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sift Studio — Scenes</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#0b0f17" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #182133;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f3f6fb;
+      --muted: #9aa4b2;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #fff;
+    }
+    h1 { margin: 0; font-size: 20px; }
+    .sub { color: var(--muted); font-size: 13px; }
+    .nav { display: flex; gap: 8px; }
+    .nav a {
+      text-decoration: none;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .nav a.active { background: var(--accent); color: #061018; border-color: transparent; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.4fr 110px 110px 120px 1.2fr auto;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    input, select {
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      width: 100%;
+    }
+    button {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text);
+    }
+    button.primary { background: var(--accent); color: #061018; border-color: transparent; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .status { font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <img src="../assets/logo.png" alt="Sift logo" />
+        <div>
+          <h1>Sift Studio</h1>
+          <div class="sub">Timestamped scene rules (skip, blur, or mute by URL match)</div>
+        </div>
+      </div>
+      <div class="nav">
+        <a href="./index.html">Filters</a>
+        <a class="active" href="./scenes.html">Scenes</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:12px;">
+        <div class="sub">Profile: <strong id="profileLabel">Loading...</strong></div>
+        <button id="addRowBtn" type="button">+ Add Scene Rule</button>
+      </div>
+      <div id="rows"></div>
+      <div class="row" style="margin-top:14px;">
+        <span id="statusMsg" class="status">Saved locally in your browser.</span>
+        <button id="saveBtn" class="primary" type="button">Save Scenes</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORE_KEY = "sift_studio_v2";
+    const raw = localStorage.getItem(STORE_KEY);
+    const store = raw ? JSON.parse(raw) : {
+      activeProfile: "family",
+      profiles: {
+        family: { name: "Family Movie Night", scenes: [] }
+      }
+    };
+    const prof = store.profiles[store.activeProfile] || Object.values(store.profiles)[0];
+    prof.scenes = Array.isArray(prof.scenes) ? prof.scenes : [];
+
+    document.getElementById("profileLabel").textContent = prof.name || "Active Profile";
+    const rowsEl = document.getElementById("rows");
+    const statusMsg = document.getElementById("statusMsg");
+
+    function addRow(scene = { matchUrl: "", start: 0, end: 15, action: "skip", label: "" }) {
+      const div = document.createElement("div");
+      div.className = "grid";
+      div.innerHTML = `
+        <input class="s-url" type="text" placeholder="URL contains (e.g. movie-title)" value="${scene.matchUrl || ""}" />
+        <input class="s-start" type="number" min="0" placeholder="Start (s)" value="${scene.start ?? 0}" />
+        <input class="s-end" type="number" min="0" placeholder="End (s)" value="${scene.end ?? 15}" />
+        <select class="s-act">
+          <option value="skip" ${scene.action === "skip" ? "selected" : ""}>Skip</option>
+          <option value="blur" ${scene.action === "blur" ? "selected" : ""}>Blur</option>
+          <option value="mute" ${scene.action === "mute" ? "selected" : ""}>Mute</option>
+        </select>
+        <input class="s-label" type="text" placeholder="Reason / note" value="${scene.label || ""}" />
+        <button type="button" class="s-del" title="Remove">×</button>
+      `;
+      div.querySelector(".s-del").addEventListener("click", () => div.remove());
+      rowsEl.appendChild(div);
+    }
+
+    if (prof.scenes.length) {
+      prof.scenes.forEach(addRow);
+    } else {
+      addRow();
+    }
+
+    document.getElementById("addRowBtn").addEventListener("click", () => addRow());
+
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      prof.scenes = [...rowsEl.querySelectorAll(".grid")].map(r => ({
+        matchUrl: r.querySelector(".s-url").value.trim(),
+        start: Number(r.querySelector(".s-start").value) || 0,
+        end: Number(r.querySelector(".s-end").value) || 0,
+        action: r.querySelector(".s-act").value,
+        label: r.querySelector(".s-label").value.trim()
+      }));
+      localStorage.setItem(STORE_KEY, JSON.stringify(store));
+      statusMsg.textContent = `Saved ${prof.scenes.length} scene rule(s) for ${prof.name}.`;
+    });
+  </script>
+</body>
+</html>
