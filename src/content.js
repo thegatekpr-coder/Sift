@@ -16,6 +16,8 @@
   const sceneRules = Array.isArray(mediaConfig.sceneRules) ? mediaConfig.sceneRules : [];
 
   const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "TEXTAREA", "INPUT"]);
+  const skippedRanges = new Set();
+  let manualBlurActive = false;
 
   function walkAndFilter(node) {
     if (!node || SKIP_TAGS.has(node.nodeName)) return;
@@ -38,9 +40,15 @@
   let blurTimer = null;
   const prevMuteState = new WeakMap();
 
+  function setVideoBlur(active) {
+    document.querySelectorAll("video").forEach(v => {
+      v.style.filter = active ? `blur(${blurPx}px)` : "";
+      v.style.transition = "filter 120ms ease";
+    });
+  }
+
   function applyMediaAction({ mute = false, blur = false, durationMs = muteDurationMs }) {
     const mediaEls = document.querySelectorAll("video, audio");
-    const videos = document.querySelectorAll("video");
 
     if (mute) {
       mediaEls.forEach(el => {
@@ -59,17 +67,43 @@
     }
 
     if (blur) {
-      videos.forEach(v => {
-        v.style.filter = `blur(${blurPx}px)`;
-        v.style.transition = "filter 120ms ease";
-      });
+      setVideoBlur(true);
       clearTimeout(blurTimer);
       blurTimer = setTimeout(() => {
-        videos.forEach(v => {
-          v.style.filter = "";
-        });
+        if (!manualBlurActive) setVideoBlur(false);
       }, durationMs);
     }
+  }
+
+  function showGuardModal(title, message, onConfirm) {
+    const existing = document.getElementById("sift-guard-modal");
+    if (existing) existing.remove();
+
+    const backdrop = document.createElement("div");
+    backdrop.id = "sift-guard-modal";
+    backdrop.style.cssText = [
+      "position:fixed;inset:0;z-index:2147483647;",
+      "background:rgba(2,6,23,0.72);backdrop-filter:blur(4px);",
+      "display:flex;align-items:center;justify-content:center;padding:16px;"
+    ].join("");
+
+    backdrop.innerHTML = `
+      <div style="width:100%;max-width:340px;background:#121826;color:#f3f6fb;border:1px solid rgba(255,255,255,0.14);border-radius:14px;padding:16px;font-family:Inter,system-ui,sans-serif;box-shadow:0 20px 40px rgba(0,0,0,0.5);">
+        <div style="font-size:15px;font-weight:700;margin-bottom:6px;">${title}</div>
+        <div style="font-size:13px;color:#9aa4b2;margin-bottom:14px;line-height:1.4;">${message}</div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button id="sift-cancel" style="padding:7px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:transparent;color:#f3f6fb;font-weight:600;cursor:pointer;">Cancel</button>
+          <button id="sift-confirm" style="padding:7px 12px;border-radius:8px;border:none;background:#38bdf8;color:#061018;font-weight:700;cursor:pointer;">Apply</button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(backdrop);
+    backdrop.querySelector("#sift-cancel").addEventListener("click", () => backdrop.remove());
+    backdrop.querySelector("#sift-confirm").addEventListener("click", () => {
+      backdrop.remove();
+      onConfirm();
+    });
   }
 
   function checkCaptionText(text) {
@@ -102,48 +136,87 @@
 
   function enforceSceneRules() {
     if (!sceneRules.length) return;
+    const href = window.location.href;
     const videos = document.querySelectorAll("video");
-    videos.forEach(video => {
+
+    videos.forEach((video, idx) => {
       const t = video.currentTime;
       for (const rule of sceneRules) {
-        if (typeof rule.start === "number" && typeof rule.end === "number" && t >= rule.start && t < rule.end) {
-          if (rule.action === "skip" && video.duration > rule.end) {
-            video.currentTime = rule.end + 0.1;
-          } else if (rule.action === "blur") {
-            applyMediaAction({ blur: true, durationMs: 1200 });
-          } else if (rule.action === "mute") {
-            applyMediaAction({ mute: true, durationMs: 1200 });
-          }
+        if (rule.matchUrl && !href.includes(rule.matchUrl)) continue;
+        if (typeof rule.start !== "number" || typeof rule.end !== "number") continue;
+        if (t < rule.start || t >= rule.end) continue;
+
+        const key = `${idx}:${rule.start}-${rule.end}:${rule.action}`;
+        if (rule.action === "skip") {
+          if (skippedRanges.has(key)) continue;
+          const target = Number.isFinite(video.duration) && video.duration > rule.end
+            ? rule.end + 0.25
+            : t + 15;
+          skippedRanges.add(key);
+          video.currentTime = target;
+        } else if (rule.action === "blur") {
+          applyMediaAction({ blur: true, durationMs: 1200 });
+        } else if (rule.action === "mute") {
+          applyMediaAction({ mute: true, durationMs: 1200 });
         }
       }
     });
   }
 
-  walkAndFilter(document.body);
-  scanCaptions(document.body);
-
-  const observer = new MutationObserver(mutations => {
-    for (const mutation of mutations) {
-      for (const node of mutation.addedNodes) {
-        walkAndFilter(node);
-        if (node.nodeType === Node.ELEMENT_NODE) {
-          scanCaptions(node);
+  document.addEventListener("keydown", e => {
+    if (!e.altKey || !e.shiftKey) return;
+    if (e.key.toLowerCase() === "b") {
+      e.preventDefault();
+      const next = !manualBlurActive;
+      showGuardModal(
+        next ? "Enable Screen Blur?" : "Disable Screen Blur?",
+        next ? "Blur active video elements until toggled off." : "Restore normal video sharpness.",
+        () => {
+          manualBlurActive = next;
+          setVideoBlur(manualBlurActive);
         }
-      }
-      if (mutation.type === "characterData" && mutation.target?.parentElement) {
-        const parent = mutation.target.parentElement;
-        if (parent.matches?.(CAPTION_SELECTOR) || parent.closest?.(CAPTION_SELECTOR)) {
-          checkCaptionText(parent.textContent);
+      );
+    } else if (e.key.toLowerCase() === "s") {
+      e.preventDefault();
+      showGuardModal(
+        "Skip Ahead 15s?",
+        "Jump active video playback forward by 15 seconds.",
+        () => {
+          document.querySelectorAll("video").forEach(v => {
+            v.currentTime = v.currentTime + 15;
+          });
         }
-      }
+      );
     }
   });
 
-  observer.observe(document.body, {
-    childList: true,
-    subtree: true,
-    characterData: true
-  });
+  if (document.body) {
+    walkAndFilter(document.body);
+    scanCaptions(document.body);
+
+    const observer = new MutationObserver(mutations => {
+      for (const mutation of mutations) {
+        for (const node of mutation.addedNodes) {
+          walkAndFilter(node);
+          if (node.nodeType === Node.ELEMENT_NODE) {
+            scanCaptions(node);
+          }
+        }
+        if (mutation.type === "characterData" && mutation.target?.parentElement) {
+          const parent = mutation.target.parentElement;
+          if (parent.matches?.(CAPTION_SELECTOR) || parent.closest?.(CAPTION_SELECTOR)) {
+            checkCaptionText(parent.textContent);
+          }
+        }
+      }
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true
+    });
+  }
 
   setInterval(enforceSceneRules, 500);
 })();
