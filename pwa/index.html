@@ -10,6 +10,7 @@
     :root {
       --bg: #0b0f17;
       --surface: #121826;
+      --surface-2: #182133;
       --border: rgba(255, 255, 255, 0.12);
       --text: #f3f6fb;
       --muted: #9aa4b2;
@@ -23,13 +24,14 @@
       background: var(--bg);
       color: var(--text);
     }
-    .wrap { max-width: 780px; margin: 0 auto; }
+    .wrap { max-width: 860px; margin: 0 auto; }
     .top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 18px;
+      flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand img {
@@ -48,9 +50,18 @@
       padding: 16px;
       margin-bottom: 14px;
     }
+    .bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    select, input[type="text"], input[type="number"] {
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
     textarea {
       width: 100%;
-      height: 96px;
+      height: 84px;
       padding: 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -58,11 +69,11 @@
       color: var(--text);
       font-size: 14px;
     }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
     button {
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 9px 14px;
+      padding: 8px 13px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
@@ -70,25 +81,21 @@
       color: var(--text);
     }
     button.primary { background: var(--accent); color: #061018; border-color: transparent; }
-    pre {
-      margin: 0;
+    .preview-box {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
-      font-size: 12px;
-      white-space: pre-wrap;
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.5;
     }
     .stage {
-      position: relative;
       border-radius: 12px;
-      overflow: hidden;
       border: 1px solid var(--border);
       background: #05070c;
-      padding: 28px 20px;
+      padding: 24px 20px;
       text-align: center;
     }
-    .stage.blurred { filter: blur(14px); transition: filter 150ms ease; }
     .badge {
       display: inline-block;
       margin-top: 10px;
@@ -98,26 +105,79 @@
       background: rgba(56, 189, 248, 0.15);
       color: var(--accent);
     }
+    /* Modal & Accordion */
     .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.72);
+      background: rgba(2, 6, 23, 0.78);
       backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
+      z-index: 50;
     }
     .backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 540px;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow: auto;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 18px;
     }
-    .modal textarea { height: 220px; font-family: ui-monospace, monospace; }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .cat-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-2);
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .cat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+    }
+    .cat-title { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+    .cat-count { color: var(--muted); font-size: 12px; }
+    .cat-body {
+      display: none;
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .cat-item.open .cat-body { display: block; }
+    .word-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+    }
+    .chip select { padding: 2px 6px; font-size: 11px; border-radius: 6px; }
+    .chip button { padding: 0 4px; border: none; color: var(--muted); font-size: 14px; }
+    .add-word-box {
+      display: grid;
+      grid-template-columns: 1fr 170px auto;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
   </style>
 </head>
 <body>
@@ -127,44 +187,68 @@
         <img src="../assets/logo.png" alt="Sift logo" />
         <div>
           <h1>Sift Studio</h1>
-          <div class="sub">Installable PWA sandbox (local only, no GitHub popups)</div>
+          <div class="sub">Profiles, categories, and word-level types (Mild, Scatological, Blasphemy, etc.)</div>
         </div>
       </div>
-      <button id="openModalBtn" type="button">Edit Rules</button>
+      <div class="bar">
+        <select id="profileSelect" aria-label="Active profile"></select>
+        <button id="openFiltersBtn" class="primary" type="button">Profile's Filters</button>
+        <button id="newProfileBtn" type="button">+ New Profile</button>
+      </div>
     </div>
 
     <div class="card">
-      <div class="sub" style="margin-bottom:8px;">Text & Caption Filter Sandbox</div>
-      <textarea id="sampleText">What the f.u.c.k is this cl@ssic @ssignment? Scunthorpe and cocktail are fine.</textarea>
+      <div class="sub" style="margin-bottom:8px;">Text & Caption Sandbox</div>
+      <textarea id="sampleText">What the f.u.c.k is this bullshit cl@ssic @ssignment? Oh my god, Scunthorpe and cocktail are fine.</textarea>
       <div class="row">
-        <button id="runBtn" class="primary" type="button">Run Filter</button>
-        <button id="simMuteBtn" type="button">Simulate Mute (2s)</button>
+        <button id="runBtn" class="primary" type="button">Test Profile</button>
+        <button id="simMuteBtn" type="button">Simulate Mute</button>
         <button id="simBlurBtn" type="button">Toggle Blur</button>
         <button id="simSkipBtn" type="button">Simulate Scene Skip</button>
       </div>
     </div>
 
     <div class="card">
-      <div id="mediaStage" class="stage">
-        <div id="stageText">Scene 07:12 — Dialogue preview ready</div>
-        <div id="stageStatus" class="badge">Audio: Unmuted · Blur: Off</div>
-      </div>
+      <div class="sub" style="margin-bottom:6px;">Filtered Output</div>
+      <div id="censoredOut" class="preview-box"></div>
+      <div id="metaOut" class="sub" style="margin-top:8px;"></div>
     </div>
 
     <div class="card">
-      <pre id="output"></pre>
+      <div id="mediaStage" class="stage">
+        <div id="stageText">Scene 07:12 — Ready</div>
+        <div id="stageStatus" class="badge">Audio: Unmuted · Blur: Off</div>
+      </div>
     </div>
   </div>
 
-  <div class="backdrop" id="rulesModal" role="dialog" aria-modal="true">
+  <!-- VidAngel-style Filters Modal -->
+  <div class="backdrop" id="filtersModal" role="dialog" aria-modal="true">
     <div class="modal">
-      <h3 style="margin:0 0 6px;">Edit Local Rules</h3>
-      <div class="sub" style="margin-bottom:10px;">Saved in this browser session only.</div>
-      <textarea id="rulesEditor"></textarea>
-      <div class="row" style="justify-content:flex-end;">
-        <button id="cancelBtn" type="button">Cancel</button>
-        <button id="saveBtn" class="primary" type="button">Apply Rules</button>
+      <div class="modal-head">
+        <div>
+          <h3 id="filtersTitle" style="margin:0;">Profile's Filters</h3>
+          <div id="filtersSummary" class="sub"></div>
+        </div>
+        <div class="bar">
+          <button id="addCatBtn" type="button">+ Category</button>
+          <button id="doneFiltersBtn" class="primary" type="button">Done</button>
+        </div>
       </div>
+
+      <div class="bar" style="margin-bottom:12px;">
+        <input id="profNameInput" type="text" placeholder="Profile name" style="flex:1;min-width:180px;" />
+        <input id="profMuteInput" type="number" min="500" step="250" style="width:120px;" title="Mute ms" />
+        <input id="profBlurInput" type="number" min="0" max="60" style="width:100px;" title="Blur px" />
+      </div>
+
+      <div class="add-word-box">
+        <input id="newWordInput" type="text" placeholder="Add a curse word or phrase..." />
+        <select id="newWordCatSelect"></select>
+        <button id="addWordBtn" class="primary" type="button">Add Word</button>
+      </div>
+
+      <div id="categoryList"></div>
     </div>
   </div>
 
@@ -175,65 +259,288 @@
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       }
 
-      let rules = await fetch("../data/rules.json").then(r => r.json());
-      let filter = new SiftFilter(rules);
+      const STORE_KEY = "sift_studio_v2";
+      let baseData;
+      try {
+        baseData = await fetch("../data/categories.json").then(r => r.json());
+      } catch {
+        baseData = {
+          categories: {
+            mild: { label: "Mild", severity: "mild", defaultAction: "mute", words: ["damn", "crap"] },
+            scatological: { label: "Scatological", severity: "moderate", defaultAction: "mute", words: ["shit"] },
+            severe: { label: "Severe", severity: "severe", defaultAction: "mix", words: ["fuck"] }
+          },
+          allowlist: ["classic", "cocktail", "scunthorpe"]
+        };
+      }
 
-      const textEl = document.getElementById("sampleText");
-      const outEl = document.getElementById("output");
-      const stageEl = document.getElementById("mediaStage");
-      const stageTextEl = document.getElementById("stageText");
-      const statusEl = document.getElementById("stageStatus");
-      const modal = document.getElementById("rulesModal");
-      const editor = document.getElementById("rulesEditor");
+      const defaultStore = {
+        activeProfile: "family",
+        profiles: {
+          family: {
+            name: "Family Movie Night",
+            muteDurationMs: 2500,
+            blurPx: 18,
+            categories: JSON.parse(JSON.stringify(baseData.categories)),
+            allowlist: baseData.allowlist || []
+          },
+          kids: {
+            name: "Kids / Strict",
+            muteDurationMs: 3500,
+            blurPx: 24,
+            categories: Object.fromEntries(
+              Object.entries(JSON.parse(JSON.stringify(baseData.categories))).map(([k, v]) => [
+                k, { ...v, defaultAction: k === "severe" ? "mix" : "mute" }
+              ])
+            ),
+            allowlist: baseData.allowlist || []
+          }
+        }
+      };
 
+      let store = JSON.parse(localStorage.getItem(STORE_KEY) || "null") || defaultStore;
       let muted = false;
       let blurred = false;
 
-      function renderStatus() {
-        stageEl.classList.toggle("blurred", blurred);
-        statusEl.textContent = `Audio: ${muted ? "Muted" : "Unmuted"} · Blur: ${blurred ? "On" : "Off"}`;
+      const profileSelect = document.getElementById("profileSelect");
+      const sampleText = document.getElementById("sampleText");
+      const censoredOut = document.getElementById("censoredOut");
+      const metaOut = document.getElementById("metaOut");
+      const stageEl = document.getElementById("mediaStage");
+      const statusEl = document.getElementById("stageStatus");
+      const filtersModal = document.getElementById("filtersModal");
+      const categoryList = document.getElementById("categoryList");
+      const newWordCatSelect = document.getElementById("newWordCatSelect");
+
+      function save() {
+        localStorage.setItem(STORE_KEY, JSON.stringify(store));
       }
 
-      function runFilter() {
-        const value = textEl.value;
-        outEl.textContent = JSON.stringify({
-          censored: filter.censor(value, "mild"),
-          analysis: filter.analyze(value)
-        }, null, 2);
+      function activeProfile() {
+        return store.profiles[store.activeProfile] || Object.values(store.profiles)[0];
       }
 
-      document.getElementById("runBtn").addEventListener("click", runFilter);
+      function buildFilter(prof) {
+        const tiers = { severe: [], moderate: [], mild: [] };
+        for (const cat of Object.values(prof.categories)) {
+          if (cat.defaultAction === "off") continue;
+          const sev = cat.severity || "mild";
+          tiers[sev].push(...(cat.words || []));
+        }
+        return new SiftFilter({
+          tiers,
+          allowlist: prof.allowlist || [],
+          charMap: {
+            "@": "a", "4": "a", "8": "b", "3": "e",
+            "1": "i", "!": "i", "|": "i", "0": "o",
+            "$": "s", "5": "s", "7": "t", "+": "t"
+          }
+        });
+      }
+
+      function renderProfileDropdown() {
+        profileSelect.innerHTML = "";
+        for (const [key, prof] of Object.entries(store.profiles)) {
+          const opt = document.createElement("option");
+          opt.value = key;
+          opt.textContent = prof.name;
+          opt.selected = key === store.activeProfile;
+          profileSelect.appendChild(opt);
+        }
+      }
+
+      function renderStage() {
+        const p = activeProfile();
+        stageEl.style.filter = blurred ? `blur(${p.blurPx || 18}px)` : "";
+        statusEl.textContent = `${p.name} · Audio: ${muted ? "Muted" : "Unmuted"} · Blur: ${blurred ? "On" : "Off"}`;
+      }
+
+      function runTest() {
+        const p = activeProfile();
+        const filter = buildFilter(p);
+        const text = sampleText.value;
+        const analysis = filter.analyze(text);
+        censoredOut.textContent = filter.censor(text, "mild");
+        const activeCats = Object.values(p.categories).filter(c => c.defaultAction !== "off").length;
+        metaOut.textContent = `Active categories: ${activeCats}/${Object.keys(p.categories).length} · Matches: ${analysis.matches.length}`;
+        renderStage();
+      }
+
+      function renderFiltersModal() {
+        const p = activeProfile();
+        const entries = Object.entries(p.categories);
+        const totalWords = entries.reduce((sum, [, c]) => sum + (c.words || []).length, 0);
+        const activeCount = entries.filter(([, c]) => c.defaultAction !== "off").length;
+
+        document.getElementById("filtersTitle").textContent = `${p.name} — Filters`;
+        document.getElementById("filtersSummary").textContent = `Categories enabled: ${activeCount}/${entries.length} · Total words: ${totalWords}`;
+        document.getElementById("profNameInput").value = p.name;
+        document.getElementById("profMuteInput").value = p.muteDurationMs ?? 2500;
+        document.getElementById("profBlurInput").value = p.blurPx ?? 18;
+
+        newWordCatSelect.innerHTML = entries.map(([key, c]) => `<option value="${key}">${c.label}</option>`).join("");
+        categoryList.innerHTML = "";
+
+        for (const [catKey, cat] of entries) {
+          const item = document.createElement("div");
+          item.className = "cat-item";
+
+          const chipsHtml = (cat.words || []).map((word, idx) => {
+            const opts = entries.map(([k, c]) => `<option value="${k}" ${k === catKey ? "selected" : ""}>${c.label}</option>`).join("");
+            return `
+              <span class="chip">
+                <strong>${word}</strong>
+                <select data-move-word="${idx}" data-from-cat="${catKey}">${opts}</select>
+                <button type="button" data-del-word="${idx}" data-from-cat="${catKey}" title="Remove">×</button>
+              </span>
+            `;
+          }).join("");
+
+          item.innerHTML = `
+            <div class="cat-head">
+              <div class="cat-title">
+                <span>›</span>
+                <span>${cat.label}</span>
+                <span class="cat-count">${(cat.words || []).length}</span>
+              </div>
+              <div class="bar" onclick="event.stopPropagation()">
+                <select data-cat-action="${catKey}">
+                  <option value="mute" ${cat.defaultAction === "mute" ? "selected" : ""}>Mute</option>
+                  <option value="blur" ${cat.defaultAction === "blur" ? "selected" : ""}>Blur</option>
+                  <option value="mix" ${cat.defaultAction === "mix" ? "selected" : ""}>Mute + Blur</option>
+                  <option value="off" ${cat.defaultAction === "off" ? "selected" : ""}>Off</option>
+                </select>
+              </div>
+            </div>
+            <div class="cat-body">
+              <div class="word-chips">${chipsHtml || '<span class="sub">No words in this category yet.</span>'}</div>
+              <div class="bar">
+                <input type="text" value="${cat.label}" data-rename-cat="${catKey}" style="width:180px;" />
+                <select data-cat-sev="${catKey}">
+                  <option value="mild" ${cat.severity === "mild" ? "selected" : ""}>Mild</option>
+                  <option value="moderate" ${cat.severity === "moderate" ? "selected" : ""}>Moderate</option>
+                  <option value="severe" ${cat.severity === "severe" ? "selected" : ""}>Severe</option>
+                </select>
+              </div>
+            </div>
+          `;
+
+          item.querySelector(".cat-head").addEventListener("click", () => item.classList.toggle("open"));
+
+          item.querySelector(`[data-cat-action="${catKey}"]`).addEventListener("change", e => {
+            cat.defaultAction = e.target.value;
+            save();
+            renderFiltersModal();
+          });
+
+          item.querySelector(`[data-rename-cat="${catKey}"]`).addEventListener("change", e => {
+            cat.label = e.target.value.trim() || catKey;
+            save();
+            renderFiltersModal();
+          });
+
+          item.querySelector(`[data-cat-sev="${catKey}"]`).addEventListener("change", e => {
+            cat.severity = e.target.value;
+            save();
+          });
+
+          item.querySelectorAll("[data-move-word]").forEach(sel => {
+            sel.addEventListener("change", e => {
+              const idx = Number(e.target.dataset.moveWord);
+              const fromKey = e.target.dataset.fromCat;
+              const toKey = e.target.value;
+              const [word] = p.categories[fromKey].words.splice(idx, 1);
+              if (word) p.categories[toKey].words.push(word);
+              save();
+              renderFiltersModal();
+            });
+          });
+
+          item.querySelectorAll("[data-del-word]").forEach(btn => {
+            btn.addEventListener("click", e => {
+              const idx = Number(e.target.dataset.delWord);
+              const fromKey = e.target.dataset.fromCat;
+              p.categories[fromKey].words.splice(idx, 1);
+              save();
+              renderFiltersModal();
+            });
+          });
+
+          categoryList.appendChild(item);
+        }
+      }
+
+      profileSelect.addEventListener("change", () => {
+        store.activeProfile = profileSelect.value;
+        save();
+        runTest();
+      });
+
+      document.getElementById("newProfileBtn").addEventListener("click", () => {
+        const key = "profile-" + Date.now().toString().slice(-4);
+        const src = activeProfile();
+        store.profiles[key] = JSON.parse(JSON.stringify(src));
+        store.profiles[key].name = `Profile ${Object.keys(store.profiles).length + 1}`;
+        store.activeProfile = key;
+        save();
+        renderProfileDropdown();
+        renderFiltersModal();
+        filtersModal.classList.add("open");
+      });
+
+      document.getElementById("openFiltersBtn").addEventListener("click", () => {
+        renderFiltersModal();
+        filtersModal.classList.add("open");
+      });
+
+      document.getElementById("addCatBtn").addEventListener("click", () => {
+        const name = prompt("New category name (e.g., Regional Slang, Spoilers):");
+        if (!name) return;
+        const key = name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-2);
+        activeProfile().categories[key] = { label: name.trim(), severity: "mild", defaultAction: "mute", words: [] };
+        save();
+        renderFiltersModal();
+      });
+
+      document.getElementById("addWordBtn").addEventListener("click", () => {
+        const input = document.getElementById("newWordInput");
+        const word = input.value.trim().toLowerCase();
+        if (!word) return;
+        const catKey = newWordCatSelect.value;
+        const words = activeProfile().categories[catKey].words;
+        if (!words.includes(word)) words.push(word);
+        input.value = "";
+        save();
+        renderFiltersModal();
+      });
+
+      document.getElementById("doneFiltersBtn").addEventListener("click", () => {
+        const p = activeProfile();
+        p.name = document.getElementById("profNameInput").value.trim() || p.name;
+        p.muteDurationMs = Number(document.getElementById("profMuteInput").value) || 2500;
+        p.blurPx = Number(document.getElementById("profBlurInput").value) || 18;
+        save();
+        renderProfileDropdown();
+        filtersModal.classList.remove("open");
+        runTest();
+      });
+
+      document.getElementById("runBtn").addEventListener("click", runTest);
       document.getElementById("simMuteBtn").addEventListener("click", () => {
         muted = true;
-        renderStatus();
-        setTimeout(() => { muted = false; renderStatus(); }, 2000);
+        renderStage();
+        setTimeout(() => { muted = false; renderStage(); }, activeProfile().muteDurationMs || 2500);
       });
       document.getElementById("simBlurBtn").addEventListener("click", () => {
         blurred = !blurred;
-        renderStatus();
+        renderStage();
       });
       document.getElementById("simSkipBtn").addEventListener("click", () => {
-        stageTextEl.textContent = "Skipped 07:12–07:48 → Resumed at 07:49";
+        document.getElementById("stageText").textContent = "Skipped 07:12–07:48 → Resumed at 07:49";
       });
 
-      document.getElementById("openModalBtn").addEventListener("click", () => {
-        editor.value = JSON.stringify(rules, null, 2);
-        modal.classList.add("open");
-      });
-      document.getElementById("cancelBtn").addEventListener("click", () => modal.classList.remove("open"));
-      document.getElementById("saveBtn").addEventListener("click", () => {
-        try {
-          rules = JSON.parse(editor.value);
-          filter = new SiftFilter(rules);
-          modal.classList.remove("open");
-          runFilter();
-        } catch (err) {
-          alert("Invalid JSON: " + err.message);
-        }
-      });
-
-      renderStatus();
-      runFilter();
+      renderProfileDropdown();
+      runTest();
     })();
   </script>
 </body>

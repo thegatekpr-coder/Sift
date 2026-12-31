@@ -1,0 +1,53 @@
+{
+  "categories": {
+    "mild": {
+      "label": "Mild",
+      "severity": "mild",
+      "defaultAction": "mute",
+      "words": ["damn", "crap", "hell", "piss", "suck", "bloody", "bugger", "bollocks"]
+    },
+    "scatological": {
+      "label": "Scatological",
+      "severity": "moderate",
+      "defaultAction": "mute",
+      "words": ["shit", "bullshit", "dipshit", "shithead", "turd", "poop", "fart"]
+    },
+    "moderate": {
+      "label": "Moderate",
+      "severity": "moderate",
+      "defaultAction": "mute",
+      "words": ["bitch", "bastard", "asshole", "arsehole", "prick", "douche", "twat", "wanker"]
+    },
+    "severe": {
+      "label": "Severe",
+      "severity": "severe",
+      "defaultAction": "mix",
+      "words": ["fuck", "motherfucker", "fucker", "cunt"]
+    },
+    "blasphemy": {
+      "label": "Blasphemy",
+      "severity": "mild",
+      "defaultAction": "off",
+      "words": ["goddamn", "jesus christ", "oh my god", "christ"]
+    },
+    "sexual": {
+      "label": "Sexual Reference",
+      "severity": "moderate",
+      "defaultAction": "blur",
+      "words": ["slut", "whore", "skank", "porn", "orgasm", "boner", "cock", "dick", "pussy"]
+    },
+    "childish": {
+      "label": "Childish Language",
+      "severity": "mild",
+      "defaultAction": "off",
+      "words": ["idiot", "stupid", "moron", "dumb", "loser", "shut up"]
+    },
+    "slurs": {
+      "label": "Racial & Bigoted Slurs",
+      "severity": "severe",
+      "defaultAction": "mix",
+      "words": []
+    }
+  },
+  "allowlist": ["classic", "assassin", "cocktail", "scunthorpe", "assignment", "pass", "hello"]
+}
