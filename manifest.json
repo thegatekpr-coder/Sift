@@ -1,11 +1,20 @@
 {
   "manifest_version": 3,
   "name": "Sift - Advanced Profanity Filter",
-  "version": "1.0.0",
-  "description": "Layered profanity filter with normalization, allowlisting, and severity tiers.",
+  "version": "1.1.0",
+  "description": "Layered profanity filter with caption-driven muting, visual blur, and optional scene skip rules.",
   "permissions": ["storage"],
+  "icons": {
+    "16": "assets/logo.png",
+    "48": "assets/logo.png",
+    "128": "assets/logo.png"
+  },
   "action": {
-    "default_popup": "popup/popup.html"
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "assets/logo.png",
+      "48": "assets/logo.png"
+    }
   },
   "content_scripts": [
     {
@@ -16,7 +25,7 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["data/rules.json"],
+      "resources": ["data/rules.json", "assets/logo.png"],
       "matches": ["<all_urls>"]
     }
   ]
