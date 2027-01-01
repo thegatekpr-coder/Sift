@@ -234,6 +234,57 @@ if (document.body) __siftObs.observe(document.body, { childList: true, subtree: 
 
 
 
+
 // SIFT_RULE_MUTE_START
-(()=>{if(window.__siftRuleMuteInstalled)return;window.__siftRuleMuteInstalled=true;const rx=new RegExp("(?:\\b(?:"+"f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*e[\\W_]*d[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*e[\\W_]*r[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*e[\\W_]*r[\\W_]*s[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*e[\\W_]*r[\\W_]*y[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*i[\\W_]*n[\\W_]*g[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*i[\\W_]*n[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*i[\\W_]*n[\\W_]*g[\\W_]*s[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*s[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*w[\\W_]*i[\\W_]*t[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*w[\\W_]*i[\\W_]*t[\\W_]*s[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*h[\\W_]*e[\\W_]*a[\\W_]*d[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*h[\\W_]*e[\\W_]*a[\\W_]*d[\\W_]*s[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*f[\\W_]*a[\\W_]*c[\\W_]*e[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*f[\\W_]*a[\\W_]*c[\\W_]*e[\\W_]*s[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*o[\\W_]*f[\\W_]*f[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*u[\\W_]*p[\\W_]*|m[\\W_]*o[\\W_]*t[\\W_]*h[\\W_]*e[\\W_]*r[\\W_]*f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*|m[\\W_]*o[\\W_]*t[\\W_]*h[\\W_]*e[\\W_]*r[\\W_]*f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*e[\\W_]*d[\\W_]*|m[\\W_]*o[\\W_]*t[\\W_]*h[\\W_]*e[\\W_]*r[\\W_]*f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*e[\\W_]*r[\\W_]*|m[\\W_]*o[\\W_]*t[\\W_]*h[\\W_]*e[\\W_]*r[\\W_]*f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*e[\\W_]*r[\\W_]*s[\\W_]*|m[\\W_]*o[\\W_]*t[\\W_]*h[\\W_]*e[\\W_]*r[\\W_]*f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*i[\\W_]*n[\\W_]*g[\\W_]*|m[\\W_]*o[\\W_]*t[\\W_]*h[\\W_]*e[\\W_]*r[\\W_]*f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*i[\\W_]*n[\\W_]*|m[\\W_]*o[\\W_]*t[\\W_]*h[\\W_]*a[\\W_]*f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*a[\\W_]*|m[\\W_]*o[\\W_]*t[\\W_]*h[\\W_]*a[\\W_]*f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*a[\\W_]*s[\\W_]*|m[\\W_]*f[\\W_]*|m[\\W_]*f[\\W_]*s[\\W_]*|b[\\W_]*i[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*|b[\\W_]*i[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*e[\\W_]*d[\\W_]*|b[\\W_]*i[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*e[\\W_]*r[\\W_]*|b[\\W_]*i[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*e[\\W_]*r[\\W_]*s[\\W_]*|b[\\W_]*i[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*y[\\W_]*|b[\\W_]*i[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*i[\\W_]*n[\\W_]*e[\\W_]*s[\\W_]*s[\\W_]*|b[\\W_]*i[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*i[\\W_]*n[\\W_]*g[\\W_]*|b[\\W_]*i[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*e[\\W_]*s[\\W_]*|b[\\W_]*i[\\W_]*a[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*|b[\\W_]*i[\\W_]*a[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*e[\\W_]*s[\\W_]*|s[\\W_]*o[\\W_]*n[\\W_]*o[\\W_]*f[\\W_]*a[\\W_]*b[\\W_]*i[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*|s[\\W_]*o[\\W_]*n[\\W_]*o[\\W_]*f[\\W_]*a[\\W_]*b[\\W_]*i[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*e[\\W_]*s[\\W_]*|s[\\W_]*o[\\W_]*b[\\W_]*"+")\\b|\\*{3,}|[a-z]+\\*+)","i");const skipRx=/\b(sex|sexual|orgasm|blowjob|handjob|naked|nude|hookup|make out|lesbian|gay|queer|homosexual)\b/i;let cfg={muteMs:1400,skipEnabled:true,skipSec:15};try{chrome.storage?.sync?.get(["siftMuteMs","siftSkipEnabled","siftSkipSec"],d=>{if(!d||chrome.runtime?.lastError)return;if(typeof d.siftMuteMs==="number")cfg.muteMs=d.siftMuteMs;if(typeof d.siftSkipEnabled==="boolean")cfg.skipEnabled=d.siftSkipEnabled;if(typeof d.siftSkipSec==="number")cfg.skipSec=d.siftSkipSec;});chrome.storage?.onChanged?.addListener((ch,area)=>{if(area!=="sync")return;if(ch.siftMuteMs)cfg.muteMs=ch.siftMuteMs.newValue;if(ch.siftSkipEnabled)cfg.skipEnabled=ch.siftSkipEnabled.newValue;if(ch.siftSkipSec)cfg.skipSec=ch.siftSkipSec.newValue;});}catch{}let lastMute=0,lastSkip=0;const check=()=>{const t=(document.body&&document.body.innerText)||"";const now=Date.now();if(rx.test(t)&&now-lastMute>Math.max(800,cfg.muteMs*0.8)){lastMute=now;try{chrome.runtime?.sendMessage?.({type:"SIFT_MUTE_TEMP",ms:cfg.muteMs},()=>void chrome.runtime.lastError);}catch{}}if(cfg.skipEnabled&&skipRx.test(t)&&now-lastSkip>8000){const v=document.querySelector("video");if(v&&Number.isFinite(v.currentTime)){lastSkip=now;v.currentTime=v.currentTime+cfg.skipSec;}}};const obs=new MutationObserver(check);if(document.documentElement)obs.observe(document.documentElement,{childList:true,subtree:true,characterData:true});setInterval(check,400);})();
+(()=>{if(window.__siftRuleMuteInstalled)return;window.__siftRuleMuteInstalled=true;
+const rx=new RegExp("(?:\\b(?:"+"f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*e[\\W_]*d[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*e[\\W_]*r[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*e[\\W_]*r[\\W_]*s[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*e[\\W_]*r[\\W_]*y[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*i[\\W_]*n[\\W_]*g[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*i[\\W_]*n[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*i[\\W_]*n[\\W_]*g[\\W_]*s[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*s[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*w[\\W_]*i[\\W_]*t[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*w[\\W_]*i[\\W_]*t[\\W_]*s[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*h[\\W_]*e[\\W_]*a[\\W_]*d[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*h[\\W_]*e[\\W_]*a[\\W_]*d[\\W_]*s[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*f[\\W_]*a[\\W_]*c[\\W_]*e[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*f[\\W_]*a[\\W_]*c[\\W_]*e[\\W_]*s[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*o[\\W_]*f[\\W_]*f[\\W_]*|f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*u[\\W_]*p[\\W_]*|m[\\W_]*o[\\W_]*t[\\W_]*h[\\W_]*e[\\W_]*r[\\W_]*f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*|m[\\W_]*o[\\W_]*t[\\W_]*h[\\W_]*e[\\W_]*r[\\W_]*f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*e[\\W_]*d[\\W_]*|m[\\W_]*o[\\W_]*t[\\W_]*h[\\W_]*e[\\W_]*r[\\W_]*f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*e[\\W_]*r[\\W_]*|m[\\W_]*o[\\W_]*t[\\W_]*h[\\W_]*e[\\W_]*r[\\W_]*f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*e[\\W_]*r[\\W_]*s[\\W_]*|m[\\W_]*o[\\W_]*t[\\W_]*h[\\W_]*e[\\W_]*r[\\W_]*f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*i[\\W_]*n[\\W_]*g[\\W_]*|m[\\W_]*o[\\W_]*t[\\W_]*h[\\W_]*e[\\W_]*r[\\W_]*f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*i[\\W_]*n[\\W_]*|m[\\W_]*o[\\W_]*t[\\W_]*h[\\W_]*a[\\W_]*f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*a[\\W_]*|m[\\W_]*o[\\W_]*t[\\W_]*h[\\W_]*a[\\W_]*f[\\W_]*u[\\W_]*c[\\W_]*k[\\W_]*a[\\W_]*s[\\W_]*|m[\\W_]*f[\\W_]*|m[\\W_]*f[\\W_]*s[\\W_]*|b[\\W_]*i[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*|b[\\W_]*i[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*e[\\W_]*d[\\W_]*|b[\\W_]*i[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*e[\\W_]*r[\\W_]*|b[\\W_]*i[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*e[\\W_]*r[\\W_]*s[\\W_]*|b[\\W_]*i[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*y[\\W_]*|b[\\W_]*i[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*i[\\W_]*n[\\W_]*e[\\W_]*s[\\W_]*s[\\W_]*|b[\\W_]*i[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*i[\\W_]*n[\\W_]*g[\\W_]*|b[\\W_]*i[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*e[\\W_]*s[\\W_]*|b[\\W_]*i[\\W_]*a[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*|b[\\W_]*i[\\W_]*a[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*e[\\W_]*s[\\W_]*|s[\\W_]*o[\\W_]*n[\\W_]*o[\\W_]*f[\\W_]*a[\\W_]*b[\\W_]*i[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*|s[\\W_]*o[\\W_]*n[\\W_]*o[\\W_]*f[\\W_]*a[\\W_]*b[\\W_]*i[\\W_]*t[\\W_]*c[\\W_]*h[\\W_]*e[\\W_]*s[\\W_]*|s[\\W_]*o[\\W_]*b[\\W_]*"+")\\b|\\*{3,}|[a-z]+\\*+)","i");
+const sceneRx=/\b(sex|sexual|orgasm|naked|nude|hookup|make out|lesbian|gay|queer|homosexual)\b/i;
+const isNetflix=/netflix\.com/i.test(location.hostname);
+let cfg={enabled:true,muteEnabled:true,muteMs:1400,skipEnabled:false,ffEnabled:false,skipSec:15};
+let ffTimer=null,prevRate=1;
+const syncCfg=d=>{
+  if(!d)return;
+  if(typeof d.siftEnabled==="boolean")cfg.enabled=d.siftEnabled;
+  if(typeof d.siftMuteEnabled==="boolean")cfg.muteEnabled=d.siftMuteEnabled;
+  if(typeof d.siftMuteMs==="number")cfg.muteMs=d.siftMuteMs;
+  if(typeof d.siftSkipEnabled==="boolean")cfg.skipEnabled=d.siftSkipEnabled;
+  if(typeof d.siftFastForwardEnabled==="boolean")cfg.ffEnabled=d.siftFastForwardEnabled;
+  if(typeof d.siftSkipSec==="number")cfg.skipSec=d.siftSkipSec;
+  if(cfg.skipEnabled&&cfg.ffEnabled){cfg.ffEnabled=false;try{chrome.storage?.sync?.set({siftFastForwardEnabled:false});}catch{}}
+};
+try{
+  chrome.storage?.sync?.get(["siftEnabled","siftMuteEnabled","siftMuteMs","siftSkipEnabled","siftFastForwardEnabled","siftSkipSec"],d=>{if(!chrome.runtime?.lastError)syncCfg(d);});
+  chrome.storage?.onChanged?.addListener((ch,area)=>{
+    if(area!=="sync")return;
+    const patch={};
+    for(const k of Object.keys(ch))patch[k]=ch[k].newValue;
+    syncCfg(patch);
+  });
+}catch{}
+let lastMute=0,lastAction=0;
+const triggerFF=v=>{
+  prevRate=v.playbackRate||1;
+  v.playbackRate=2.5;
+  clearTimeout(ffTimer);
+  ffTimer=setTimeout(()=>{try{v.playbackRate=prevRate||1;}catch{}},Math.min(8000,Math.max(1500,cfg.skipSec*400)));
+};
+const check=()=>{
+  if(!cfg.enabled)return;
+  const t=(document.body&&document.body.innerText)||"";
+  const now=Date.now();
+  if(cfg.muteEnabled&&rx.test(t)&&now-lastMute>Math.max(800,cfg.muteMs*0.8)){
+    lastMute=now;
+    try{chrome.runtime?.sendMessage?.({type:"SIFT_MUTE_TEMP",ms:cfg.muteMs},()=>void chrome.runtime.lastError);}catch{}
+  }
+  if((cfg.skipEnabled||cfg.ffEnabled)&&sceneRx.test(t)&&now-lastAction>8000){
+    const v=document.querySelector("video");
+    if(!v||v.seeking||v.readyState<2)return;
+    lastAction=now;
+    if(cfg.skipEnabled&&!isNetflix&&Number.isFinite(v.currentTime)){v.currentTime=v.currentTime+cfg.skipSec;}
+    else if(cfg.ffEnabled){triggerFF(v);}
+  }
+};
+if(!isNetflix){const obs=new MutationObserver(check);if(document.documentElement)obs.observe(document.documentElement,{childList:true,subtree:true,characterData:true});}
+setInterval(check,isNetflix?1500:750);
+})();
 // SIFT_RULE_MUTE_END

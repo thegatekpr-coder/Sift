@@ -1,74 +1,29 @@
-const enabledEl = document.getElementById("enabled");
-const minLevelEl = document.getElementById("minLevel");
-const statusPill = document.getElementById("statusPill");
-const backdrop = document.getElementById("modalBackdrop");
-const modalTitle = document.getElementById("modalTitle");
-const modalBody = document.getElementById("modalBody");
-const cancelBtn = document.getElementById("cancelBtn");
-const confirmBtn = document.getElementById("confirmBtn");
-
-let currentState = { enabled: true, minLevel: "mild" };
-let pendingAction = null;
-
-function renderState() {
-  enabledEl.checked = currentState.enabled;
-  minLevelEl.value = currentState.minLevel;
-  statusPill.textContent = currentState.enabled ? "Active" : "Paused";
-}
-
-function openModal({ title, body, onConfirm, onCancel }) {
-  modalTitle.textContent = title;
-  modalBody.textContent = body;
-  pendingAction = { onConfirm, onCancel };
-  backdrop.classList.add("open");
-}
-
-function closeModal() {
-  backdrop.classList.remove("open");
-  pendingAction = null;
-}
-
-chrome.storage.sync.get({ enabled: true, minLevel: "mild" }, settings => {
-  currentState = { ...currentState, ...settings };
-  renderState();
-});
-
-enabledEl.addEventListener("change", () => {
-  const nextEnabled = enabledEl.checked;
-  openModal({
-    title: nextEnabled ? "Enable Sift Filtering?" : "Pause Sift Filtering?",
-    body: nextEnabled
-      ? "Text nodes on pages will be scanned and masked again."
-      : "No text will be masked while paused.",
-    onConfirm: () => {
-      currentState.enabled = nextEnabled;
-      chrome.storage.sync.set({ enabled: nextEnabled });
-      renderState();
-    },
-    onCancel: () => renderState()
-  });
-});
-
-minLevelEl.addEventListener("change", () => {
-  const nextLevel = minLevelEl.value;
-  openModal({
-    title: "Update Severity Threshold?",
-    body: `Switch minimum filtering level to "${nextLevel}".`,
-    onConfirm: () => {
-      currentState.minLevel = nextLevel;
-      chrome.storage.sync.set({ minLevel: nextLevel });
-      renderState();
-    },
-    onCancel: () => renderState()
-  });
-});
-
-cancelBtn.addEventListener("click", () => {
-  if (pendingAction?.onCancel) pendingAction.onCancel();
-  closeModal();
-});
-
-confirmBtn.addEventListener("click", () => {
-  if (pendingAction?.onConfirm) pendingAction.onConfirm();
-  closeModal();
-});
+const DEFAULTS={siftEnabled:true,siftMuteEnabled:true,siftMuteMs:1400,siftSkipEnabled:false,siftFastForwardEnabled:false,siftSkipSec:15};
+const $=id=>document.getElementById(id);
+const tabMain=$("tabMain"),tabSettings=$("tabSettings"),panelMain=$("panelMain"),panelSettings=$("panelSettings");
+tabMain.onclick=()=>{tabMain.classList.add("active");tabSettings.classList.remove("active");panelMain.classList.add("active");panelSettings.classList.remove("active");};
+tabSettings.onclick=()=>{tabSettings.classList.add("active");tabMain.classList.remove("active");panelSettings.classList.add("active");panelMain.classList.remove("active");};
+function load(){chrome.storage.sync.get(DEFAULTS,d=>{
+  $("siftEnabled").checked=!!d.siftEnabled;
+  $("siftMuteEnabled").checked=!!d.siftMuteEnabled;
+  $("siftSkipEnabled").checked=!!d.siftSkipEnabled;
+  $("siftFastForwardEnabled").checked=!!d.siftFastForwardEnabled;
+  $("siftMuteMs").value=Number(d.siftMuteMs)||1400;
+  $("siftSkipSec").value=Number(d.siftSkipSec)||15;
+});}
+function save(patch){chrome.storage.sync.set(patch);}
+$("siftEnabled").onchange=e=>save({siftEnabled:e.target.checked});
+$("siftMuteEnabled").onchange=e=>save({siftMuteEnabled:e.target.checked});
+$("siftSkipEnabled").onchange=e=>{
+  const on=e.target.checked;
+  if(on){$("siftFastForwardEnabled").checked=false;save({siftSkipEnabled:true,siftFastForwardEnabled:false});}
+  else save({siftSkipEnabled:false});
+};
+$("siftFastForwardEnabled").onchange=e=>{
+  const on=e.target.checked;
+  if(on){$("siftSkipEnabled").checked=false;save({siftFastForwardEnabled:true,siftSkipEnabled:false});}
+  else save({siftFastForwardEnabled:false});
+};
+$("siftMuteMs").onchange=e=>save({siftMuteMs:Math.max(200,Number(e.target.value)||1400)});
+$("siftSkipSec").onchange=e=>save({siftSkipSec:Math.max(3,Number(e.target.value)||15)});
+load();

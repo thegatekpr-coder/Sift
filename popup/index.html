@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+body{font-family:system-ui,sans-serif;width:300px;margin:0;padding:12px;background:#0f172a;color:#f8fafc}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tab{flex:1;padding:6px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;border-radius:6px;cursor:pointer;font-weight:600}
+.tab.active{background:#38bdf8;color:#0f172a;border-color:#38bdf8}
+.panel{display:none}.panel.active{display:block}
+label{display:flex;align-items:center;justify-content:space-between;margin:8px 0;font-size:13px}
+input[type="number"]{width:88px;padding:4px 6px;border-radius:6px;border:1px solid #334155;background:#020617;color:#f8fafc}
+.site-link{display:block;text-align:center;margin-top:12px;padding:8px;border-radius:8px;background:#1e293b;color:#38bdf8;text-decoration:none;font-weight:600;border:1px solid #334155}
+.hint{font-size:11px;color:#94a3b8;margin-top:6px}
+</style></head><body>
+<div class="tabs">
+  <button id="tabMain" class="tab active" type="button">Controls</button>
+  <button id="tabSettings" class="tab" type="button">Settings</button>
+</div>
+<div id="panelMain" class="panel active">
+  <label><span>Enable Sift</span><input id="siftEnabled" type="checkbox"></label>
+  <label><span>Mute on match</span><input id="siftMuteEnabled" type="checkbox"></label>
+  <label><span>Skip scenes</span><input id="siftSkipEnabled" type="checkbox"></label>
+  <label><span>Fast forward</span><input id="siftFastForwardEnabled" type="checkbox"></label>
+  <div class="hint">Skip scenes and Fast forward automatically disable each other.</div>
+  <a id="openSite" class="site-link" href="https://thegatekpr-coder.github.io/Sift/pwa/" target="_blank" rel="noopener">Open Sift Studio</a>
+</div>
+<div id="panelSettings" class="panel">
+  <label><span>Mute duration (ms)</span><input id="siftMuteMs" type="number" min="200" max="15000" step="100"></label>
+  <label><span>Skip / FF length (sec)</span><input id="siftSkipSec" type="number" min="3" max="120" step="1"></label>
+  <div class="hint">Saved automatically to Chrome sync storage.</div>
+</div>
+<script src="popup.js"></script>
+</body></html>
