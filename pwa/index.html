@@ -589,5 +589,75 @@
       <p>1. Download the ZIP. 2. Extract it to a folder. 3. Open <code>chrome://extensions</code>, enable <strong>Developer mode</strong>, click <strong>Load unpacked</strong>, and pick the extracted folder.</p>
       <a id="downloadExtBtn" class="primary" href="./sift-extension.zip" download="sift-extension.zip">Download Extension (.zip)</a>
     </div>
+
+<section id="siftSettingsSection" style="margin-top:16px;padding:14px;border:1px solid #334155;border-radius:10px;background:#0f172a;color:#f8fafc">
+  <h3 style="margin:0 0 10px;font-size:15px">Playback & Extension Settings</h3>
+  <div style="display:grid;gap:8px;font-size:13px">
+    <label style="display:flex;justify-content:space-between;align-items:center">
+      <span>Enable Sift</span>
+      <input id="pwaSiftEnabled" type="checkbox">
+    </label>
+    <label style="display:flex;justify-content:space-between;align-items:center">
+      <span>Mute on match</span>
+      <input id="pwaMuteEnabled" type="checkbox">
+    </label>
+    <label style="display:flex;justify-content:space-between;align-items:center">
+      <span>Skip scenes</span>
+      <input id="pwaSkipEnabled" type="checkbox">
+    </label>
+    <label style="display:flex;justify-content:space-between;align-items:center">
+      <span>Fast forward (disables Skip)</span>
+      <input id="pwaFfEnabled" type="checkbox">
+    </label>
+    <label style="display:flex;justify-content:space-between;align-items:center">
+      <span>Mute duration (ms)</span>
+      <input id="pwaMuteMs" type="number" min="200" max="15000" step="100" style="width:96px">
+    </label>
+    <label style="display:flex;justify-content:space-between;align-items:center">
+      <span>Skip / FF length (sec)</span>
+      <input id="pwaSkipSec" type="number" min="3" max="120" step="1" style="width:96px">
+    </label>
+  </div>
+  <div id="pwaSettingsStatus" style="margin-top:8px;font-size:12px;color:#94a3b8">Saved locally</div>
+</section>
+<script>
+(()=>{
+  const KEY="sift_pwa_settings_v1";
+  const DEFAULTS={siftEnabled:true,siftMuteEnabled:true,siftSkipEnabled:false,siftFastForwardEnabled:false,siftMuteMs:1400,siftSkipSec:15};
+  const $=id=>document.getElementById(id);
+  const status=$("pwaSettingsStatus");
+  let state={...DEFAULTS};
+  try{state={...state,...JSON.parse(localStorage.getItem(KEY)||"{}")};}catch{}
+  const syncSyncStorage=patch=>{
+    try{if(window.chrome&&chrome.storage&&chrome.storage.sync)chrome.storage.sync.set(patch);}catch{}
+  };
+  const render=()=>{
+    $("pwaSiftEnabled").checked=!!state.siftEnabled;
+    $("pwaMuteEnabled").checked=!!state.siftMuteEnabled;
+    $("pwaSkipEnabled").checked=!!state.siftSkipEnabled;
+    $("pwaFfEnabled").checked=!!state.siftFastForwardEnabled;
+    $("pwaMuteMs").value=Number(state.siftMuteMs)||1400;
+    $("pwaSkipSec").value=Number(state.siftSkipSec)||15;
+  };
+  const save=patch=>{
+    state={...state,...patch};
+    if(state.siftSkipEnabled&&state.siftFastForwardEnabled){
+      if(patch.siftFastForwardEnabled)state.siftSkipEnabled=false;
+      else state.siftFastForwardEnabled=false;
+    }
+    try{localStorage.setItem(KEY,JSON.stringify(state));}catch{}
+    syncSyncStorage(state);
+    render();
+    if(status)status.textContent="Saved ("+new Date().toLocaleTimeString()+")";
+  };
+  $("pwaSiftEnabled").onchange=e=>save({siftEnabled:e.target.checked});
+  $("pwaMuteEnabled").onchange=e=>save({siftMuteEnabled:e.target.checked});
+  $("pwaSkipEnabled").onchange=e=>save({siftSkipEnabled:e.target.checked,siftFastForwardEnabled:e.target.checked?false:state.siftFastForwardEnabled});
+  $("pwaFfEnabled").onchange=e=>save({siftFastForwardEnabled:e.target.checked,siftSkipEnabled:e.target.checked?false:state.siftSkipEnabled});
+  $("pwaMuteMs").onchange=e=>save({siftMuteMs:Math.max(200,Number(e.target.value)||1400)});
+  $("pwaSkipSec").onchange=e=>save({siftSkipSec:Math.max(3,Number(e.target.value)||15)});
+  render();
+})();
+</script>
 </body>
 </html>
