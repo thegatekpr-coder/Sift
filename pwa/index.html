@@ -675,5 +675,36 @@
     </div>
 
 
+
+<div id="siftUpdateBanner" style="display:none;margin:12px 16px;padding:10px 14px;border-radius:10px;border:1px solid #38bdf8;background:#082f49;color:#e0f2fe;font-size:13px;align-items:center;justify-content:space-between;gap:12px">
+  <span id="siftUpdateText">A newer version of Sift is available.</span>
+  <a href="sift-extension.zip" download style="padding:6px 10px;border-radius:8px;background:#38bdf8;color:#0f172a;font-weight:700;text-decoration:none;white-space:nowrap">Download ZIP</a>
+</div>
+<script>
+(()=>{
+  const CURRENT="1.2.6";
+  const cmp=(a,b)=>{
+    const pa=String(a).split(".").map(Number),pb=String(b).split(".").map(Number);
+    for(let i=0;i<Math.max(pa.length,pb.length);i++){
+      const d=(pb[i]||0)-(pa[i]||0);
+      if(d)return d;
+    }
+    return 0;
+  };
+  fetch("version.json?t="+Date.now(),{cache:"no-store"})
+    .then(r=>r.ok?r.json():null)
+    .then(d=>{
+      if(!d||!d.version)return;
+      const badge=document.getElementById("siftVerBadge");
+      if(badge)badge.textContent="v"+d.version;
+      if(cmp(CURRENT,d.version)>0){
+        const el=document.getElementById("siftUpdateBanner");
+        const txt=document.getElementById("siftUpdateText");
+        if(txt)txt.textContent="Update available: v"+d.version+" (you are on v"+CURRENT+"). Re-download the ZIP and reload in chrome://extensions.";
+        if(el)el.style.display="flex";
+      }
+    }).catch(()=>{});
+})();
+</script>
 </body>
 </html>
