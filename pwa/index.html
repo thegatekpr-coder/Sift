@@ -186,6 +186,90 @@
   </style>
 </head>
 <body>
+
+<style id="siftGearStyles">
+  .sift-topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:rgba(2,6,23,.88);backdrop-filter:blur(10px);border-bottom:1px solid #1e293b}
+  .sift-brand{display:flex;align-items:center;gap:10px;font-weight:700;color:#f8fafc;font-size:15px}
+  .sift-ver{font-size:11px;padding:2px 8px;border-radius:999px;background:#1e293b;color:#38bdf8;border:1px solid #334155}
+  .sift-gear-wrap{position:relative}
+  .sift-gear-btn{width:38px;height:38px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:18px;cursor:pointer;display:grid;place-items:center}
+  .sift-gear-btn:hover{border-color:#38bdf8;color:#38bdf8}
+  .sift-popover{display:none;position:absolute;right:0;top:46px;width:320px;max-width:calc(100vw - 24px);padding:14px;border-radius:14px;background:#0f172a;border:1px solid #334155;box-shadow:0 20px 45px rgba(0,0,0,.55);color:#f8fafc;z-index:50}
+  .sift-popover.open{display:block}
+  .sift-popover-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #1e293b}
+  .sift-popover-hdr h3{margin:0;font-size:14px}
+  .sift-reset-btn{background:transparent;border:1px solid #334155;color:#cbd5e1;border-radius:8px;padding:3px 8px;font-size:11px;cursor:pointer}
+  .sift-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;font-size:13px}
+  .sift-row input[type="number"]{width:92px;padding:5px 8px;border-radius:8px;border:1px solid #334155;background:#020617;color:#f8fafc}
+  .sift-status{margin-top:8px;font-size:11px;color:#94a3b8}
+</style>
+<header class="sift-topbar" id="siftTopbar">
+  <div class="sift-brand">
+    <span>Sift Studio</span>
+    <span class="sift-ver" id="siftVerBadge">v1.2.6</span>
+  </div>
+  <div class="sift-gear-wrap">
+    <button id="siftGearBtn" class="sift-gear-btn" type="button" aria-label="Open settings" aria-expanded="false" aria-controls="siftSettingsPopover">⚙</button>
+    <div id="siftSettingsPopover" class="sift-popover" role="dialog" aria-label="Playback and extension settings">
+      <div class="sift-popover-hdr">
+        <h3>Settings</h3>
+        <button id="pwaResetSettings" class="sift-reset-btn" type="button">Reset</button>
+      </div>
+      <label class="sift-row"><span>Enable Sift</span><input id="pwaSiftEnabled" type="checkbox"></label>
+      <label class="sift-row"><span>Mute on match</span><input id="pwaMuteEnabled" type="checkbox"></label>
+      <label class="sift-row"><span>Skip scenes</span><input id="pwaSkipEnabled" type="checkbox"></label>
+      <label class="sift-row"><span>Fast forward (disables Skip)</span><input id="pwaFfEnabled" type="checkbox"></label>
+      <label class="sift-row"><span>Mute duration (ms)</span><input id="pwaMuteMs" type="number" min="200" max="15000" step="100"></label>
+      <label class="sift-row"><span>Skip / FF length (sec)</span><input id="pwaSkipSec" type="number" min="3" max="120" step="1"></label>
+      <div id="pwaSettingsStatus" class="sift-status">Saved locally</div>
+    </div>
+  </div>
+</header>
+<script>
+(()=>{
+  const KEY="sift_pwa_settings_v1";
+  const DEFAULTS={siftEnabled:true,siftMuteEnabled:true,siftSkipEnabled:false,siftFastForwardEnabled:false,siftMuteMs:1400,siftSkipSec:15};
+  const $=id=>document.getElementById(id);
+  const btn=$("siftGearBtn"),pop=$("siftSettingsPopover"),status=$("pwaSettingsStatus");
+  let state={...DEFAULTS};
+  try{state={...state,...JSON.parse(localStorage.getItem(KEY)||"{}")};}catch{}
+  const setOpen=open=>{
+    pop.classList.toggle("open",open);
+    btn.setAttribute("aria-expanded",String(open));
+  };
+  btn.onclick=e=>{e.stopPropagation();setOpen(!pop.classList.contains("open"));};
+  pop.onclick=e=>e.stopPropagation();
+  document.addEventListener("click",()=>setOpen(false));
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")setOpen(false);});
+  const render=()=>{
+    $("pwaSiftEnabled").checked=!!state.siftEnabled;
+    $("pwaMuteEnabled").checked=!!state.siftMuteEnabled;
+    $("pwaSkipEnabled").checked=!!state.siftSkipEnabled;
+    $("pwaFfEnabled").checked=!!state.siftFastForwardEnabled;
+    $("pwaMuteMs").value=Number(state.siftMuteMs)||1400;
+    $("pwaSkipSec").value=Number(state.siftSkipSec)||15;
+  };
+  const save=patch=>{
+    state={...state,...patch};
+    if(state.siftSkipEnabled&&state.siftFastForwardEnabled){
+      if(patch.siftFastForwardEnabled)state.siftSkipEnabled=false;
+      else state.siftFastForwardEnabled=false;
+    }
+    try{localStorage.setItem(KEY,JSON.stringify(state));}catch{}
+    render();
+    if(status)status.textContent="Saved locally · "+new Date().toLocaleTimeString();
+  };
+  $("pwaSiftEnabled").onchange=e=>save({siftEnabled:e.target.checked});
+  $("pwaMuteEnabled").onchange=e=>save({siftMuteEnabled:e.target.checked});
+  $("pwaSkipEnabled").onchange=e=>save({siftSkipEnabled:e.target.checked,siftFastForwardEnabled:e.target.checked?false:state.siftFastForwardEnabled});
+  $("pwaFfEnabled").onchange=e=>save({siftFastForwardEnabled:e.target.checked,siftSkipEnabled:e.target.checked?false:state.siftSkipEnabled});
+  $("pwaMuteMs").onchange=e=>save({siftMuteMs:Math.max(200,Number(e.target.value)||1400)});
+  $("pwaSkipSec").onchange=e=>save({siftSkipSec:Math.max(3,Number(e.target.value)||15)});
+  $("pwaResetSettings").onclick=()=>{state={...DEFAULTS};save(state);};
+  fetch("version.json").then(r=>r.json()).then(v=>{if(v&&v.version)$("siftVerBadge").textContent="v"+v.version;}).catch(()=>{});
+  render();
+})();
+</script>
   <div class="wrap">
     <div class="top">
       <div class="brand">
@@ -590,74 +674,6 @@
       <a id="downloadExtBtn" class="primary" href="./sift-extension.zip" download="sift-extension.zip">Download Extension (.zip)</a>
     </div>
 
-<section id="siftSettingsSection" style="margin-top:16px;padding:14px;border:1px solid #334155;border-radius:10px;background:#0f172a;color:#f8fafc">
-  <h3 style="margin:0 0 10px;font-size:15px">Playback & Extension Settings</h3>
-  <div style="display:grid;gap:8px;font-size:13px">
-    <label style="display:flex;justify-content:space-between;align-items:center">
-      <span>Enable Sift</span>
-      <input id="pwaSiftEnabled" type="checkbox">
-    </label>
-    <label style="display:flex;justify-content:space-between;align-items:center">
-      <span>Mute on match</span>
-      <input id="pwaMuteEnabled" type="checkbox">
-    </label>
-    <label style="display:flex;justify-content:space-between;align-items:center">
-      <span>Skip scenes</span>
-      <input id="pwaSkipEnabled" type="checkbox">
-    </label>
-    <label style="display:flex;justify-content:space-between;align-items:center">
-      <span>Fast forward (disables Skip)</span>
-      <input id="pwaFfEnabled" type="checkbox">
-    </label>
-    <label style="display:flex;justify-content:space-between;align-items:center">
-      <span>Mute duration (ms)</span>
-      <input id="pwaMuteMs" type="number" min="200" max="15000" step="100" style="width:96px">
-    </label>
-    <label style="display:flex;justify-content:space-between;align-items:center">
-      <span>Skip / FF length (sec)</span>
-      <input id="pwaSkipSec" type="number" min="3" max="120" step="1" style="width:96px">
-    </label>
-  </div>
-  <div id="pwaSettingsStatus" style="margin-top:8px;font-size:12px;color:#94a3b8">Saved locally</div>
-</section>
-<script>
-(()=>{
-  const KEY="sift_pwa_settings_v1";
-  const DEFAULTS={siftEnabled:true,siftMuteEnabled:true,siftSkipEnabled:false,siftFastForwardEnabled:false,siftMuteMs:1400,siftSkipSec:15};
-  const $=id=>document.getElementById(id);
-  const status=$("pwaSettingsStatus");
-  let state={...DEFAULTS};
-  try{state={...state,...JSON.parse(localStorage.getItem(KEY)||"{}")};}catch{}
-  const syncSyncStorage=patch=>{
-    try{if(window.chrome&&chrome.storage&&chrome.storage.sync)chrome.storage.sync.set(patch);}catch{}
-  };
-  const render=()=>{
-    $("pwaSiftEnabled").checked=!!state.siftEnabled;
-    $("pwaMuteEnabled").checked=!!state.siftMuteEnabled;
-    $("pwaSkipEnabled").checked=!!state.siftSkipEnabled;
-    $("pwaFfEnabled").checked=!!state.siftFastForwardEnabled;
-    $("pwaMuteMs").value=Number(state.siftMuteMs)||1400;
-    $("pwaSkipSec").value=Number(state.siftSkipSec)||15;
-  };
-  const save=patch=>{
-    state={...state,...patch};
-    if(state.siftSkipEnabled&&state.siftFastForwardEnabled){
-      if(patch.siftFastForwardEnabled)state.siftSkipEnabled=false;
-      else state.siftFastForwardEnabled=false;
-    }
-    try{localStorage.setItem(KEY,JSON.stringify(state));}catch{}
-    syncSyncStorage(state);
-    render();
-    if(status)status.textContent="Saved ("+new Date().toLocaleTimeString()+")";
-  };
-  $("pwaSiftEnabled").onchange=e=>save({siftEnabled:e.target.checked});
-  $("pwaMuteEnabled").onchange=e=>save({siftMuteEnabled:e.target.checked});
-  $("pwaSkipEnabled").onchange=e=>save({siftSkipEnabled:e.target.checked,siftFastForwardEnabled:e.target.checked?false:state.siftFastForwardEnabled});
-  $("pwaFfEnabled").onchange=e=>save({siftFastForwardEnabled:e.target.checked,siftSkipEnabled:e.target.checked?false:state.siftSkipEnabled});
-  $("pwaMuteMs").onchange=e=>save({siftMuteMs:Math.max(200,Number(e.target.value)||1400)});
-  $("pwaSkipSec").onchange=e=>save({siftSkipSec:Math.max(3,Number(e.target.value)||15)});
-  render();
-})();
-</script>
+
 </body>
 </html>
